@@ -1,0 +1,4 @@
+# Supabase CLI project configuration
+# Link this repository to your Supabase project before deploying functions.
+[functions.kyla-chat]
+verify_jwt = false
