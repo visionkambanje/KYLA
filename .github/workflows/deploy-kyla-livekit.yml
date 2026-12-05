@@ -33,12 +33,27 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Deploy Kyla agent to LiveKit Cloud
+      - name: Create or deploy Kyla agent to LiveKit Cloud
+        id: livekit
         uses: livekit/deploy-action@v2
         env:
           LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
           LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
           LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'deploy' }}
           WORKING_DIRECTORY: livekit-agent
+
+      - name: Create pull request for generated LiveKit agent config
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.operation == 'create' }}
+        uses: peter-evans/create-pull-request@v7
+        with:
+          add-paths: livekit-agent/livekit.toml
+          token: ${{ secrets.GITHUB_TOKEN }}
+          branch: cloud-agent-${{ github.run_id }}
+          title: "Add LiveKit configuration for Kyla"
+          commit-message: "Add LiveKit agent configuration for Kyla"
+          body: "This PR adds the livekit.toml generated during the LiveKit Cloud agent creation workflow."
+          base: main
+          delete-branch: true
