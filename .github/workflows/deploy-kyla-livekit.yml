@@ -1,0 +1,44 @@
+name: Deploy Kyla LiveKit Agent
+
+on:
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: "Create the agent first, or deploy an existing agent"
+        required: true
+        type: choice
+        options:
+          - create
+          - deploy
+        default: create
+  push:
+    branches:
+      - main
+    paths:
+      - "livekit-agent/**"
+      - ".github/workflows/deploy-kyla-livekit.yml"
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      pull-requests: write
+      actions: read
+    concurrency:
+      group: kyla-livekit-agent-${{ github.ref }}
+      cancel-in-progress: true
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy Kyla agent to LiveKit Cloud
+        uses: livekit/deploy-action@v2
+        env:
+          LIVEKIT_URL: ${{ secrets.LIVEKIT_URL }}
+          LIVEKIT_API_KEY: ${{ secrets.LIVEKIT_API_KEY }}
+          LIVEKIT_API_SECRET: ${{ secrets.LIVEKIT_API_SECRET }}
+        with:
+          OPERATION: ${{ github.event_name == 'workflow_dispatch' && inputs.operation || 'deploy' }}
+          WORKING_DIRECTORY: livekit-agent
