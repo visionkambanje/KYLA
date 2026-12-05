@@ -1,0 +1,12 @@
+[project]
+name = "kyla-livekit-agent"
+version = "0.1.0"
+description = "Kyla realtime voice agent for INCHX INTELLIGENCES"
+requires-python = ">=3.10"
+dependencies = [
+  "livekit-agents[google]~=1.8",
+  "python-dotenv>=1.0.1",
+]
+
+[tool.livekit]
+agents = ["agent.py"]
