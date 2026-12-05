@@ -38,3 +38,39 @@ $('settingsBtn').addEventListener('click',()=>$('settingsDialog').showModal());
 if('speechSynthesis'in window){function loadVoices(){const select=$('voiceSelect');const current=select.value;select.replaceChildren(new Option('Default browser voice',''));speechSynthesis.getVoices().forEach(v=>select.add(new Option(v.name+' ('+v.lang+')',v.name)));select.value=current;}loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=false;recognition.onresult=e=>{input.value=e.results[0][0].transcript;send();};recognition.onend=()=>{micBtn.classList.remove('listening');micBtn.title='Speak';avatarState.textContent='Kyla is ready';};recognition.onerror=()=>{micBtn.classList.remove('listening');avatarState.textContent='Microphone unavailable';};micBtn.addEventListener('click',()=>{if(micBtn.classList.contains('listening'))recognition.stop();else{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';avatarState.textContent='Kyla is listening';}});}else{micBtn.disabled=true;micBtn.title='Speech recognition is not supported in this browser';}
+
+
+// LiveKit WebRTC microphone session (requires LiveKit secrets and an AI agent worker).
+let liveRoom=null, liveConversationActive=false;
+const liveConversationBtn=$('liveConversationBtn');
+async function toggleLiveConversation(){
+ if(liveConversationActive){
+   try{liveRoom?.disconnect();}catch{}
+   liveRoom=null;liveConversationActive=false;
+   liveConversationBtn.textContent='▶ Start Live Conversation';
+   liveConversationBtn.classList.remove('live-active');
+   avatarState.textContent='Kyla is ready';
+   return;
+ }
+ liveConversationBtn.disabled=true;liveConversationBtn.textContent='Connecting…';avatarState.textContent='Connecting live audio';
+ try{
+   const tokenResponse=await fetch(KYLA_SUPABASE_URL+'/functions/v1/kyla-livekit-token',{
+     method:'POST',headers:{'Content-Type':'application/json','apikey':KYLA_SUPABASE_ANON_KEY,'Authorization':'Bearer '+KYLA_SUPABASE_ANON_KEY},body:JSON.stringify({})
+   });
+   const tokenData=await tokenResponse.json();
+   if(!tokenResponse.ok)throw new Error(tokenData.error||'Unable to create LiveKit session');
+   const {Room,RoomEvent}=await import('https://cdn.jsdelivr.net/npm/livekit-client@2.9.6/+esm');
+   liveRoom=new Room({adaptiveStream:true,dynacast:true});
+   liveRoom.on(RoomEvent.TrackSubscribed,(track)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;document.body.appendChild(audio);}});
+   liveRoom.on(RoomEvent.Disconnected,()=>{liveConversationActive=false;liveConversationBtn.textContent='▶ Start Live Conversation';liveConversationBtn.classList.remove('live-active');avatarState.textContent='Live session ended';});
+   await liveRoom.connect(tokenData.livekitUrl,tokenData.token);
+   await liveRoom.localParticipant.setMicrophoneEnabled(true);
+   liveConversationActive=true;liveConversationBtn.textContent='■ End Live Conversation';liveConversationBtn.classList.add('live-active');
+   avatarState.textContent='Live audio connected — waiting for Kyla agent';
+ }catch(error){
+   avatarState.textContent='Live connection unavailable';
+   addMessage('Live conversation could not connect. '+(error.message||'Please configure LiveKit and its AI agent worker.'));
+   liveConversationBtn.textContent='▶ Start Live Conversation';
+ }finally{liveConversationBtn.disabled=false;}
+}
+liveConversationBtn?.addEventListener('click',toggleLiveConversation);
