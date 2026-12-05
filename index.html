@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827"><meta name="description" content="Kyla — an INCHX Intelligences conversational digital human.">
+  <title>Kyla | INCHX Intelligences</title><link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar"><a class="brand" href="#"><span class="brand-mark">I</span><span>INCHX <small>INTELLIGENCES</small></span></a><div class="topbar-right"><span class="status-dot"></span><span>KYLA · AI ASSISTANT</span><button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button></div></header>
+    <main class="workspace">
+      <section class="hero-panel">
+        <div class="eyebrow"><span class="live-dot"></span> YOUR DIGITAL CONVERSATION PARTNER</div>
+        <h1>Meet <span>Kyla.</span></h1><p class="subtitle">A thoughtful AI assistant, ready to listen and help.</p>
+        <div class="avatar-stage" id="avatarStage" aria-label="Kyla digital human avatar">
+          <div class="orb orb-one"></div><div class="orb orb-two"></div>
+          <div class="avatar">
+            <div class="avatar-hair"></div><div class="avatar-neck"></div><div class="avatar-face"><div class="brow brow-left"></div><div class="brow brow-right"></div><div class="eye eye-left"></div><div class="eye eye-right"></div><div class="nose"></div><div class="mouth" id="mouth"></div></div>
+            <div class="avatar-body"><div class="collar"></div></div>
+          </div>
+          <div class="avatar-glow"></div>
+          <div class="avatar-caption"><span class="pulse"></span><span id="avatarState">Kyla is ready</span></div>
+        </div>
+        <div class="quick-prompts"><button class="prompt" data-prompt="Introduce yourself">Introduce yourself</button><button class="prompt" data-prompt="How can AI help my business?">AI for my business</button><button class="prompt" data-prompt="Teach me a useful AI skill">Teach me something</button></div>
+      </section>
+      <section class="conversation-panel">
+        <div class="conversation-heading"><div><span class="eyebrow">CONVERSATION</span><h2>Let's talk</h2></div><button id="clearBtn" class="text-btn">Clear chat</button></div>
+        <div id="messages" class="messages"><div class="message kyla-message"><div class="message-avatar">K</div><div class="message-content"><span class="sender">Kyla</span><p>Hello! I'm Kyla, your AI assistant from INCHX Intelligences. You can type to me or use the microphone. What would you like to explore today?</p></div></div></div>
+        <div class="composer"><textarea id="messageInput" rows="1" placeholder="Message Kyla…" aria-label="Message Kyla"></textarea><button id="micBtn" class="mic-btn" title="Speak" aria-label="Start voice input">🎙</button><button id="sendBtn" class="send-btn" aria-label="Send message">↑</button></div>
+        <div class="composer-note">Kyla is an AI assistant. Verify important information.</div>
+      </section>
+    </main>
+    <footer>© INCHX INTELLIGENCES <span>BUILT TO MAKE AI FEEL HUMAN</span></footer>
+  </div>
+  <dialog id="settingsDialog"><form method="dialog"><div class="dialog-head"><h3>Kyla settings</h3><button class="icon-btn" aria-label="Close">×</button></div><label for="voiceSelect">Speech voice</label><select id="voiceSelect"><option value="">Default browser voice</option></select><label class="toggle-row"><input type="checkbox" id="speakReplies" checked> Speak Kyla's replies aloud</label><p class="settings-note">This prototype uses your browser's built-in speech tools. A hosted AI brain and realistic avatar streaming will be connected in the next stages.</p><button class="save-btn">Done</button></form></dialog>
+  <script src="app.js"></script>
+</body></html>
