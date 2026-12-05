@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { AccessToken } from "npm:livekit-server-sdk@2.13.3";
+import { RoomAgentDispatch, RoomConfiguration } from "npm:@livekit/protocol";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -33,6 +34,10 @@ Deno.serve(async (req: Request) => {
       ttl: "10m",
     });
     token.addGrant({ roomJoin: true, room: roomName, canPublish: true, canSubscribe: true });
+    // Dispatch the named Kyla worker when the visitor creates the room.
+    token.roomConfig = new RoomConfiguration({
+      agents: [new RoomAgentDispatch({ agentName: "kyla" })],
+    });
     const jwt = await token.toJwt();
     return new Response(JSON.stringify({ token: jwt, roomName, livekitUrl }), {
       headers: { ...corsHeaders, "Content-Type": "application/json" },
