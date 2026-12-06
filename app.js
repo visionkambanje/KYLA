@@ -62,11 +62,11 @@ async function toggleLiveConversation(){
  }
  liveConversationBtn.disabled=true;liveConversationBtn.textContent='Connecting…';avatarState.textContent='Connecting live audio';
  try{
-   const [{PipecatClient},{DailyTransport}]=await Promise.all([
+   const [{PipecatClient},{SmallWebRTCTransport}]=await Promise.all([
      import('https://esm.sh/@pipecat-ai/client-js@1.4.1'),
-     import('https://esm.sh/@pipecat-ai/daily-transport@1.4.1')
+     import('https://esm.sh/@pipecat-ai/small-webrtc-transport@1.4.1')
    ]);
-   const transport=new DailyTransport();
+   const transport=new SmallWebRTCTransport();
    pipecatClient=new PipecatClient({
      transport,
      enableMic:true,
@@ -93,7 +93,7 @@ async function toggleLiveConversation(){
    });
    await pipecatClient.startBotAndConnect({
      endpoint:PIPECAT_SERVER_URL.replace(/\/$/,'')+'/start',
-     requestData:{transport:'daily',createDailyRoom:true}
+     requestData:{transport:'webrtc',enableDefaultIceServers:true}
    });
    liveConversationActive=true;
    liveConversationBtn.textContent='■ End Live Conversation';
