@@ -1,37 +1,36 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101827"><meta name="description" content="Kyla — an INCHX Intelligences conversational digital human.">
-  <title>Kyla | INCHX Intelligences</title><link rel="stylesheet" href="styles.css">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#eaf1ff"><meta name="description" content="Kyla AI — INCHX Intelligences corporate assistant.">
+<title>Kyla AI | INCHX Intelligences</title><link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
-    <header class="topbar"><a class="brand" href="#"><span class="brand-mark">I</span><span>INCHX <small>INTELLIGENCES</small></span></a><div class="topbar-right"><span class="status-dot"></span><span>KYLA · AI ASSISTANT</span><button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button></div></header>
-    <main class="workspace">
-      <section class="hero-panel">
-        <div class="eyebrow"><span class="live-dot"></span> YOUR DIGITAL CONVERSATION PARTNER</div>
-        <h1>Meet <span>Kyla.</span></h1><p class="subtitle">A thoughtful AI assistant, ready to listen and help.</p>
-        <div class="avatar-stage" id="avatarStage" aria-label="Kyla digital human avatar">
-          <div class="orb orb-one"></div><div class="orb orb-two"></div>
-          <div class="avatar" id="kylaAvatar" role="img" aria-label="Animated illustrated portrait of Kyla">
-            <div class="avatar-hair"></div><div class="avatar-neck"></div><div class="avatar-face"><div class="brow brow-left"></div><div class="brow brow-right"></div><div class="eye eye-left"></div><div class="eye eye-right"></div><div class="nose"></div><div class="mouth" id="mouth"></div></div>
-            <div class="avatar-body"><div class="collar"></div></div>
-          </div>
-          <div class="avatar-glow"></div>
-          <div class="avatar-caption"><span class="pulse"></span><span id="avatarState">Kyla is ready</span></div>
-        </div>
-        <div class="quick-prompts"><button class="prompt live-conversation-btn" id="liveConversationBtn" type="button">▶ Start Live Conversation</button><button class="prompt" data-prompt="Introduce yourself">Introduce yourself</button><button class="prompt" data-prompt="How can AI help my business?">AI for my business</button><button class="prompt" data-prompt="Teach me a useful AI skill">Teach me something</button></div>
-      </section>
-      <section class="conversation-panel">
-        <div class="conversation-heading"><div><span class="eyebrow">CONVERSATION</span><h2>Let's talk</h2></div><button id="clearBtn" class="text-btn">Clear chat</button></div>
-        <div id="messages" class="messages"><div class="message kyla-message"><div class="message-avatar">K</div><div class="message-content"><span class="sender">Kyla</span><p>Hello! I'm Kyla, your AI assistant from INCHX Intelligences. You can type to me or use the microphone. What would you like to explore today?</p></div></div></div>
-        <div class="composer"><textarea id="messageInput" rows="1" placeholder="Message Kyla…" aria-label="Message Kyla"></textarea><button id="micBtn" class="mic-btn" title="Speak" aria-label="Start voice input">🎙</button><button id="sendBtn" class="send-btn" aria-label="Send message">↑</button></div>
-        <div class="composer-note">Kyla is an AI assistant. Verify important information.</div>
-      </section>
-    </main>
-    <footer>© INCHX INTELLIGENCES <span>BUILT TO MAKE AI FEEL HUMAN</span></footer>
-  </div>
-  <dialog id="settingsDialog"><form method="dialog"><div class="dialog-head"><h3>Kyla settings</h3><button class="icon-btn" aria-label="Close">×</button></div><label for="recognitionLanguage">Voice input language</label><select id="recognitionLanguage"><option value="en-US">English</option><option value="sn-ZW">Shona (Zimbabwe — experimental)</option></select><label for="voiceSelect">Speech voice</label><select id="voiceSelect"><option value="">Default browser voice</option></select><label for="voiceTone">Speaking style</label><select id="voiceTone"><option value="warm">Warm and natural</option><option value="calm">Calm and gentle</option><option value="bright">Bright and expressive</option><option value="professional">Professional and steady</option></select><label class="toggle-row"><input type="checkbox" id="speakReplies" checked> Speak Kyla's replies aloud</label><p class="settings-note">Kyla's replies use the connected Gemini chat service. Choose English or experimental Shona voice input. Recognition depends on your browser's speech service and may not be available for Shona. Choose a voice available on this device and a speaking style. Voice quality depends on your browser and operating system. Kyla's illustrated avatar now reacts while listening, thinking and speaking.</p><button class="save-btn">Done</button></form></dialog>
-  <script src="app.js"></script>
+<div class="app-shell">
+<main class="corporate-layout">
+<section class="human-stage" aria-label="Kyla AI corporate assistant portrait">
+<div class="office-brand"><div class="inchx-symbol">I</div><div><strong>INCHX</strong><b>INTELLIGENCES</b><small>Innovate · Automate · Grow</small></div></div>
+<div class="office-scene"><div class="office-window"></div><div class="office-shelf"></div><div class="office-plant plant-left"><i></i><i></i><i></i></div><div class="office-plant plant-right"><i></i><i></i><i></i></div><div class="zim-flag"><span></span><span></span><span></span><span></span><span></span><b>★</b></div></div>
+<div class="avatar-stage" id="avatarStage" aria-label="Kyla digital human avatar">
+<div class="avatar-glow"></div><div class="orb orb-one"></div><div class="orb orb-two"></div>
+<div class="avatar" id="kylaAvatar" role="img" aria-label="Kyla animated avatar">
+<div class="avatar-hair"></div><div class="avatar-neck"></div><div class="avatar-face"><div class="brow brow-left"></div><div class="brow brow-right"></div><div class="eye eye-left"></div><div class="eye eye-right"></div><div class="nose"></div><div class="mouth" id="mouth"></div></div><div class="avatar-body"><div class="collar"></div><div class="lapel lapel-left"></div><div class="lapel lapel-right"></div><div class="shirt"></div><div class="inchx-badge">INCHX<small>INTELLIGENCES</small></div></div>
+</div>
+<div class="avatar-caption"><span class="pulse"></span><span id="avatarState">Kyla is ready</span></div>
+</div>
+<div class="human-bottom"><span>KYLA · YOUR INTELLIGENT ASSISTANT</span><span class="stage-live"><i></i> Online</span></div>
+</section>
+<section class="assistant-panel">
+<header class="assistant-header"><div class="kyla-logo">K</div><div class="kyla-brand"><h1>Kyla AI</h1><p>Your Intelligent Assistant</p></div><div class="online-status"><i></i> Online</div></header>
+<div class="welcome-card"><p>Hello! I'm Kyla, your AI assistant from <strong>INCHX INTELLIGENCES.</strong><br>How can I help you today?</p></div>
+<section class="quick-actions"><h2><span>⚡</span> Quick Actions</h2><button data-prompt="Tell me about INCHX Intelligences" class="action-btn">About INCHX</button><button data-prompt="Tell me about AI training services offered by INCHX" class="action-btn">AI Training</button><button data-prompt="What business AI solutions can INCHX provide?" class="action-btn">Business Solutions</button><button data-prompt="Help me get started with Kyla AI" class="action-btn">Get Help</button></section>
+<section class="voice-settings"><h2><span>⚙</span> Voice Settings</h2><label class="voice-select"><span>🎙</span><select id="recognitionLanguage" aria-label="Voice input language"><option value="en-US">English</option><option value="sn-ZW">Shona (Zimbabwe — experimental)</option></select></label><label class="voice-select"><span>🔊</span><select id="voiceTone" aria-label="Voice tone"><option value="warm">Warm &amp; Natural</option><option value="calm">Calm &amp; Gentle</option><option value="bright">Bright &amp; Expressive</option><option value="professional">Professional &amp; Steady</option></select></label><label class="voice-select voice-choice"><span>🗣</span><select id="voiceSelect" aria-label="Speech voice"><option value="">Default browser voice</option></select></label><div class="waveform" aria-label="Voice visualizer"><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span></div><label class="speak-toggle"><input type="checkbox" id="speakReplies" checked> Speak Kyla's replies aloud</label></section>
+<div class="conversation-controls"><button id="liveConversationBtn" class="start-btn"><span>🎙</span> Start Conversation</button><button id="stopConversationBtn" class="stop-btn" type="button"><span>■</span> Stop</button></div>
+<section class="chat-area"><div class="conversation-heading"><h2>Chat with Kyla</h2><button id="clearBtn" class="text-btn">Clear</button></div><div id="messages" class="messages"><div class="message kyla-message"><div class="message-avatar">K</div><div class="message-content"><span class="sender">Kyla</span><p>Hello! I'm Kyla, your AI assistant from INCHX Intelligences. You can type to me or use the microphone. What would you like to explore today?</p></div></div></div><div class="composer"><textarea id="messageInput" rows="1" placeholder="Type a message to Kyla…" aria-label="Message Kyla"></textarea><button id="micBtn" class="mic-btn" title="Speak" aria-label="Start voice input">🎙</button><button id="sendBtn" class="send-btn" aria-label="Send message">↑</button></div><div class="composer-note">Kyla is an AI assistant. Verify important information.</div></section>
+</section>
+</main>
+<footer class="corporate-footer">INCHX INTELLIGENCES — Empowering People and Businesses with AI</footer>
+</div>
+<dialog id="settingsDialog"><form method="dialog"><div class="dialog-head"><h3>Kyla settings</h3><button class="icon-btn" aria-label="Close">×</button></div><label for="recognitionLanguageDialog">Voice input language</label><select id="recognitionLanguageDialog" onchange="document.getElementById('recognitionLanguage').value=this.value"><option value="en-US">English</option><option value="sn-ZW">Shona (Zimbabwe — experimental)</option></select><label for="voiceSelectDialog">Speech voice</label><select id="voiceSelectDialog" onchange="document.getElementById('voiceSelect').value=this.value"><option value="">Default browser voice</option></select><label for="voiceToneDialog">Speaking style</label><select id="voiceToneDialog" onchange="document.getElementById('voiceTone').value=this.value"><option value="warm">Warm and natural</option><option value="calm">Calm and gentle</option><option value="bright">Bright and expressive</option><option value="professional">Professional and steady</option></select><p class="settings-note">Voice choices depend on your browser and operating system.</p><button class="save-btn">Done</button></form></dialog>
+<script src="app.js"></script>
 </body></html>
