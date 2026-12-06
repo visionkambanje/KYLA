@@ -181,7 +181,7 @@ async def create_simli_tts(request: Request, body: dict):
     try:
         async with aiohttp.ClientSession(timeout=timeout) as session:
             async with session.post(
-                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash-tts:generateContent",
                 json=payload,
                 headers={"x-goog-api-key": api_key},
             ) as response:
