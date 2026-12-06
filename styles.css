@@ -13,3 +13,23 @@
 @keyframes kyla-head-talk{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(1px) rotate(.6deg)}}
 @keyframes kyla-speech-mouth{from{height:5px;width:28px;left:52px}to{height:19px;width:32px;left:50px}}
 @media(prefers-reduced-motion:reduce){.avatar-face,.eye,.avatar.talking .mouth{animation:none!important}}
+
+
+/* Responsive live-avatar states and expressive idle movement */
+.avatar{transform-origin:50% 88%;transition:filter .35s ease}
+.avatar.listening{filter:drop-shadow(0 16px 30px #0004) drop-shadow(0 0 18px #79e0cf66)}
+.avatar.listening .avatar-face{animation:kyla-listen 2.8s ease-in-out infinite}
+.avatar.listening~.avatar-glow{background:#79e0cf2b;transform:scale(1.12);transition:all .4s ease}
+.avatar.thinking{filter:drop-shadow(0 16px 30px #0004) drop-shadow(0 0 18px #7ca9ff66)}
+.avatar.thinking .avatar-face{animation:kyla-think 1.7s ease-in-out infinite}
+.avatar.thinking .eye{animation:kyla-think-eyes 1.7s ease-in-out infinite}
+.avatar.talking{filter:drop-shadow(0 16px 30px #0004) drop-shadow(0 0 20px #79e0cf77)}
+.avatar.talking .avatar-body{animation:kyla-speaking-body .55s ease-in-out infinite alternate}
+.avatar.talking .brow{animation:kyla-expressive-brow .8s ease-in-out infinite alternate}
+.avatar-caption .pulse{animation:kyla-status-pulse 1.6s ease-in-out infinite}
+@keyframes kyla-listen{0%,100%{transform:rotate(0) translateY(0)}50%{transform:rotate(-1.8deg) translateY(-2px)}}
+@keyframes kyla-think{0%,100%{transform:rotate(0)}50%{transform:rotate(2deg) translateY(1px)}}
+@keyframes kyla-think-eyes{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
+@keyframes kyla-speaking-body{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes kyla-expressive-brow{from{transform:translateY(0)}to{transform:translateY(-2px)}}
+@keyframes kyla-status-pulse{0%,100%{opacity:.65;box-shadow:0 0 0 3px #79e0cf12}50%{opacity:1;box-shadow:0 0 0 7px #79e0cf24}}
