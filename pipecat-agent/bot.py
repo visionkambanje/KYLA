@@ -95,9 +95,6 @@ async def bot(runner_args: RunnerArguments):
     await run_bot(transport, runner_args)
 
 
-if __name__ == "__main__":
-    from pipecat.runner.run import main
-    main()
 
 
 # Secure Simli session-token endpoint. API key remains server-side.
@@ -138,3 +135,8 @@ async def create_simli_session():
     except Exception as error:
         logger.exception("Simli session creation failed")
         raise HTTPException(status_code=502, detail="Unable to reach Simli at this time.") from error
+
+
+if __name__ == "__main__":
+    from pipecat.runner.run import main
+    main()
