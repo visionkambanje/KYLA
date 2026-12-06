@@ -9,4 +9,4 @@ RUN pip install --no-cache-dir .
 COPY bot.py ./
 
 EXPOSE 10000
-CMD ["sh", "-c", "python bot.py --host 0.0.0.0 --port ${PORT:-10000} --transport daily"]
+CMD ["sh", "-c", "python bot.py --host 0.0.0.0 --port ${PORT:-10000} --transport webrtc"]
