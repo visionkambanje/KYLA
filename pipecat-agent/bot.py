@@ -98,3 +98,43 @@ async def bot(runner_args: RunnerArguments):
 if __name__ == "__main__":
     from pipecat.runner.run import main
     main()
+
+
+# Secure Simli session-token endpoint. API key remains server-side.
+from fastapi import HTTPException
+from pipecat.runner.run import app
+import aiohttp
+
+@app.post("/simli/session")
+async def create_simli_session():
+    api_key = os.getenv("SIMLI_API_KEY")
+    face_id = os.getenv("SIMLI_FACE_ID")
+    if not api_key or not face_id:
+        raise HTTPException(status_code=503, detail="Simli is not configured on this server.")
+    payload = {
+        "faceId": face_id,
+        "handleSilence": True,
+        "maxSessionLength": 1200,
+        "maxIdleTime": 300,
+    }
+    timeout = aiohttp.ClientTimeout(total=20)
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(
+                "https://api.simli.ai/compose/token",
+                json=payload,
+                headers={"x-simli-api-key": api_key},
+            ) as response:
+                body = await response.json(content_type=None)
+                if response.status >= 400:
+                    logger.error("Simli token request failed with status %s", response.status)
+                    raise HTTPException(status_code=502, detail="Simli could not create an avatar session.")
+                token = body.get("session_token")
+                if not token:
+                    raise HTTPException(status_code=502, detail="Simli response did not contain a session token.")
+                return {"session_token": token}
+    except HTTPException:
+        raise
+    except Exception as error:
+        logger.exception("Simli session creation failed")
+        raise HTTPException(status_code=502, detail="Unable to reach Simli at this time.") from error
