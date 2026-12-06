@@ -1,7 +1,7 @@
 """Kyla's Pipecat realtime voice agent.
 
-Run with: python bot.py
-The Pipecat runner serves HTTP on port 7860 and offers browser WebRTC sessions.
+The Pipecat runner serves the /start endpoint and creates Daily rooms for browser
+sessions when DAILY_API_KEY is configured.
 """
 import os
 
@@ -17,6 +17,7 @@ from pipecat.runner.types import RunnerArguments
 from pipecat.runner.utils import create_transport
 from pipecat.services.google.gemini_live.llm import GeminiLiveLLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
+from pipecat.transports.daily.transport import DailyParams
 from pipecat.workers.runner import WorkerRunner
 
 load_dotenv()
@@ -82,7 +83,14 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
 
 async def bot(runner_args: RunnerArguments):
     transport_params = {
-        "webrtc": lambda: TransportParams(audio_in_enabled=True, audio_out_enabled=True),
+        "daily": lambda: DailyParams(
+            audio_in_enabled=True,
+            audio_out_enabled=True,
+        ),
+        "webrtc": lambda: TransportParams(
+            audio_in_enabled=True,
+            audio_out_enabled=True,
+        ),
     }
     transport = await create_transport(runner_args, transport_params)
     await run_bot(transport, runner_args)
