@@ -41,6 +41,7 @@ let liveConversationActive=false, liveTurnPending=false;
 const liveConversationBtn=$('liveConversationBtn');
 function startLiveListening(){
   if(!recognition||!liveConversationActive||liveTurnPending)return;
+  recognition.lang=$('recognitionLanguage')?.value||'en-US';
   try{recognition.start();micBtn.classList.add('listening');avatarState.textContent='Kyla is listening';}
   catch(error){/* Recognition may still be shutting down; its onend handler will retry. */}
 }
@@ -60,7 +61,8 @@ function speakLiveReply(text){
   window.speechSynthesis.cancel();
   const utterance=new SpeechSynthesisUtterance(text);
   const selected=$('voiceSelect').value;
-  const voice=window.speechSynthesis.getVoices().find(v=>v.name===selected);
+  const voices=window.speechSynthesis.getVoices();
+  const voice=voices.find(v=>v.name===selected)||((/\b(mhoro|makadii|ndiri|ndin|zvakanaka|shona)\b/i.test(text))?voices.find(v=>/^sn([_-]|$)/i.test(v.lang)):null);
   if(voice)utterance.voice=voice;
   utterance.rate=.96;utterance.pitch=1.02;
   const avatar=document.querySelector('.avatar');
@@ -87,7 +89,7 @@ async function handleLiveUtterance(text){
 }
 if(SpeechRecognition){
   recognition=new SpeechRecognition();
-  recognition.lang='en-US';recognition.interimResults=false;recognition.continuous=false;
+  recognition.lang=$('recognitionLanguage')?.value||'en-US';recognition.interimResults=false;recognition.continuous=false;
   recognition.onresult=e=>{
     const transcript=e.results?.[0]?.[0]?.transcript?.trim();
     if(liveConversationActive)handleLiveUtterance(transcript);
@@ -111,7 +113,7 @@ if(SpeechRecognition){
   micBtn.addEventListener('click',()=>{
     if(liveConversationActive)return;
     if(micBtn.classList.contains('listening'))recognition.stop();
-    else{try{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';avatarState.textContent='Kyla is listening';}catch{}}
+    else{recognition.lang=$('recognitionLanguage')?.value||'en-US';try{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';avatarState.textContent='Kyla is listening';}catch{}}
   });
 }else{
   micBtn.disabled=true;micBtn.title='Speech recognition is not supported in this browser';
