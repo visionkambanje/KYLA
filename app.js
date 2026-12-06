@@ -93,7 +93,7 @@ async function toggleLiveConversation(){
    });
    await pipecatClient.startBotAndConnect({
      endpoint:PIPECAT_SERVER_URL.replace(/\/$/,'')+'/start',
-     requestData:{transport:'daily'}
+     requestData:{transport:'daily',createDailyRoom:true}
    });
    liveConversationActive=true;
    liveConversationBtn.textContent='■ End Live Conversation';
