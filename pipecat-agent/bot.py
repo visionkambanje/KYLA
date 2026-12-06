@@ -1,7 +1,7 @@
-"""Kyla's Pipecat realtime voice agent.
+"""Kyla's optional Pipecat voice prototype.
 
-The Pipecat runner serves the /start endpoint and creates Daily rooms for browser
-sessions when DAILY_API_KEY is configured.
+The public website currently uses browser speech recognition/synthesis plus
+the Supabase kyla-chat function. This worker is retained for later experiments.
 """
 import os
 
@@ -17,7 +17,6 @@ from pipecat.runner.types import RunnerArguments
 from pipecat.runner.utils import create_transport
 from pipecat.services.google.gemini_live.llm import GeminiLiveLLMService
 from pipecat.transports.base_transport import BaseTransport, TransportParams
-from pipecat.transports.daily.transport import DailyParams
 from pipecat.workers.runner import WorkerRunner
 
 load_dotenv()
@@ -82,17 +81,17 @@ async def run_bot(transport: BaseTransport, runner_args: RunnerArguments):
 
 
 async def bot(runner_args: RunnerArguments):
-    transport_params = {
-        "daily": lambda: DailyParams(
-            audio_in_enabled=True,
-            audio_out_enabled=True,
-        ),
-        "webrtc": lambda: TransportParams(
-            audio_in_enabled=True,
-            audio_out_enabled=True,
-        ),
-    }
-    transport = await create_transport(runner_args, transport_params)
+    # Use Pipecat's built-in Small WebRTC transport only. Daily is deliberately
+    # excluded because the selected no-card architecture does not use Daily.
+    transport = await create_transport(
+        runner_args,
+        {
+            "webrtc": lambda: TransportParams(
+                audio_in_enabled=True,
+                audio_out_enabled=True,
+            ),
+        },
+    )
     await run_bot(transport, runner_args)
 
 
