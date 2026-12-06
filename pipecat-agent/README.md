@@ -1,28 +1,41 @@
 # Kyla Pipecat voice agent
 
-This is a server-side realtime voice agent implementation intended to replace
-Kyla's former LiveKit agent path. It uses Pipecat's Small WebRTC transport
-for browser audio and Google's Gemini Live service for speech-to-speech.
+Kyla uses Pipecat with Daily for browser audio transport and Google Gemini Live
+for realtime speech-to-speech responses.
 
-## Run
+## Required environment variables
 
-1. Set `GOOGLE_API_KEY` in your environment (never commit the secret).
-2. Install dependencies with Python 3.11 or 3.12: `pip install .`
-3. Start the runner: `python bot.py --host 0.0.0.0 --port 7860 --transport webrtc`
-4. Pipecat runner's start API is `POST /start`. The client requests `transport: "webrtc"`.
+- `DAILY_API_KEY` — Daily dashboard API key. Pipecat's runner uses it to create
+  temporary rooms and meeting tokens for browser sessions.
+- `GOOGLE_API_KEY` — Google AI Studio API key for Gemini Live.
+- `KYLA_GEMINI_VOICE` — optional Gemini voice; defaults to `Aoede`.
 
-## Deploy
+Set secrets in the hosting provider's private environment settings. Never
+commit real keys to this repository.
 
-Build this directory as a Docker image on a hosting platform that supports
-persistent web services and WebRTC UDP traffic. Set `GOOGLE_API_KEY` and
-`KYLA_GEMINI_VOICE` in the host's secret/environment settings.
+## Run locally
 
-The framework and transport are open source; Gemini Live model usage may
-consume Google AI API quota or incur charges. A working live session also
-depends on hosting/network WebRTC reachability (including ICE/TURN as needed).
+From this directory, install the project dependencies with Python 3.11 or 3.12:
+
+```bash
+pip install .
+python bot.py --host 0.0.0.0 --port 7860 --transport daily
+```
+
+The Pipecat runner exposes `POST /start`. The browser requests the Daily
+transport; the runner creates a Daily room and token using `DAILY_API_KEY`.
+
+## Deployment
+
+The Dockerfile is configured for Render and binds to the platform-provided
+`PORT`. Configure both `DAILY_API_KEY` and `GOOGLE_API_KEY` before testing a
+live call.
+
+Daily provides managed WebRTC media infrastructure. Google Gemini Live API
+usage may consume quota or incur charges depending on the Google account.
 
 ## Current scope
 
-This backend provides a realtime voice pipeline and a greeting. It does not
-yet connect voice transcripts to the existing Supabase chat history, add user
-authentication, or offer production multi-session scaling.
+The voice session is separate from the existing Supabase text chat history.
+Authentication, usage limits, conversation persistence, and production
+multi-session monitoring remain future hardening tasks.
