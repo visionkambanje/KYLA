@@ -70,7 +70,7 @@ async function send(text=input.value.trim()){
 sendBtn.addEventListener('click',()=>send());input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';});
 document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>send(btn.dataset.prompt)));
 $('clearBtn').addEventListener('click',()=>{chatHistory.length=0;saveChatHistory();messages.replaceChildren();addMessage("Hi again! I'm Kyla. What would you like to talk about?");input.focus();avatarState.textContent='Kyla is ready';});
-$('settingsBtn').addEventListener('click',()=>$('settingsDialog').showModal());
+$('settingsBtn')?.addEventListener('click',()=>{const dialog=$('settingsDialog');$('recognitionLanguageDialog').value=$('recognitionLanguage').value;$('voiceToneDialog').value=$('voiceTone').value;const voiceDialog=$('voiceSelectDialog');voiceDialog.replaceChildren(new Option('Default browser voice',''));Array.from($('voiceSelect').options).forEach(option=>voiceDialog.add(new Option(option.text,option.value)));voiceDialog.value=$('voiceSelect').value;dialog.showModal();});
 if('speechSynthesis'in window){function loadVoices(){const select=$('voiceSelect');const current=select.value;select.replaceChildren(new Option('Default browser voice',''));speechSynthesis.getVoices().forEach(v=>select.add(new Option(v.name+' ('+v.lang+')',v.name)));select.value=current;}loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 let liveConversationActive=false, liveTurnPending=false;
