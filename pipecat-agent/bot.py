@@ -137,6 +137,50 @@ async def create_simli_session():
         raise HTTPException(status_code=502, detail="Unable to reach Simli at this time.") from error
 
 
+
+@app.post("/simli/tts")
+async def create_simli_tts(request: dict):
+    api_key = os.getenv("GOOGLE_API_KEY")
+    text = request.get("text") if isinstance(request, dict) else None
+    if not api_key:
+        raise HTTPException(status_code=503, detail="Google speech generation is not configured.")
+    if not isinstance(text, str) or not text.strip() or len(text) > 3500:
+        raise HTTPException(status_code=400, detail="Text is required and must be at most 3500 characters.")
+    payload = {
+        "contents": [{"parts": [{"text": "Read aloud in a warm, natural, professional female voice: " + text.strip()}]}],
+        "generationConfig": {
+            "responseModalities": ["AUDIO"],
+            "speechConfig": {
+                "voiceConfig": {
+                    "prebuiltVoiceConfig": {"voiceName": "Kore"}
+                }
+            }
+        }
+    }
+    timeout = aiohttp.ClientTimeout(total=60)
+    try:
+        async with aiohttp.ClientSession(timeout=timeout) as session:
+            async with session.post(
+                "https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent",
+                json=payload,
+                headers={"x-goog-api-key": api_key},
+            ) as response:
+                body = await response.json(content_type=None)
+                if response.status >= 400:
+                    logger.error("Gemini TTS request failed with status %s", response.status)
+                    raise HTTPException(status_code=502, detail="Speech generation failed.")
+                parts = body.get("candidates", [{}])[0].get("content", {}).get("parts", [])
+                audio = next((part.get("inlineData", {}).get("data") for part in parts if part.get("inlineData", {}).get("data")), None)
+                mime = next((part.get("inlineData", {}).get("mimeType") for part in parts if part.get("inlineData", {}).get("data")), "audio/wav")
+                if not audio:
+                    raise HTTPException(status_code=502, detail="Speech generation returned no audio.")
+                return {"audio": audio, "mimeType": mime, "sampleRate": 24000}
+    except HTTPException:
+        raise
+    except Exception as error:
+        logger.exception("Gemini TTS generation failed")
+        raise HTTPException(status_code=502, detail="Unable to generate speech right now.") from error
+
 if __name__ == "__main__":
     from pipecat.runner.run import main
     main()
