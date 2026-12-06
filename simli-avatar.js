@@ -76,9 +76,11 @@ button?.addEventListener("click", async () => {
     );
     client.on("speaking", () => { if (status) status.textContent = "Kyla avatar is speaking"; });
     client.on("silent", () => { if (status) status.textContent = "Live avatar connected"; });
-    client.on("error", (message) => console.warn("Simli avatar:", message));
+    client.on("error", (message) => { console.error("Simli avatar:", message); if (status) status.textContent = "Avatar error: " + message; });
+    client.on("startup_error", (message) => { console.error("Simli startup:", message); if (status) status.textContent = "Connecting: " + message; });
     await client.start();
-    stage?.classList.add("simli-active");\n    window.kylaSimliActive = true;
+    stage?.classList.add("simli-active");
+    window.kylaSimliActive = true;
     if (status) status.textContent = "Live avatar connected";
     button.textContent = "Live Avatar Connected";
   } catch (error) {
@@ -86,6 +88,7 @@ button?.addEventListener("click", async () => {
     if (status) status.textContent = "Live avatar connection failed";
     button.disabled = false;
     button.textContent = "Retry Live Avatar";
+    if (client) { try { await client.stop(); } catch {} }
     client = null;
   } finally {
     starting = false;
