@@ -40,36 +40,70 @@ const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition
 if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=false;recognition.onresult=e=>{input.value=e.results[0][0].transcript;send();};recognition.onend=()=>{micBtn.classList.remove('listening');micBtn.title='Speak';avatarState.textContent='Kyla is ready';};recognition.onerror=()=>{micBtn.classList.remove('listening');avatarState.textContent='Microphone unavailable';};micBtn.addEventListener('click',()=>{if(micBtn.classList.contains('listening'))recognition.stop();else{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';avatarState.textContent='Kyla is listening';}});}else{micBtn.disabled=true;micBtn.title='Speech recognition is not supported in this browser';}
 
 
-// LiveKit WebRTC microphone session (requires LiveKit secrets and an AI agent worker).
-let liveRoom=null, liveConversationActive=false;
+// Pipecat realtime WebRTC microphone session.
+let pipecatClient=null, liveConversationActive=false;
 const liveConversationBtn=$('liveConversationBtn');
+// Set this to the deployed Pipecat agent's HTTPS origin. Keep API keys server-side.
+const PIPECAT_SERVER_URL=window.KYLA_PIPECAT_SERVER_URL||'';
+
 async function toggleLiveConversation(){
  if(liveConversationActive){
-   try{liveRoom?.disconnect();}catch{}
-   liveRoom=null;liveConversationActive=false;
+   try{await pipecatClient?.disconnect();}catch{}
+   pipecatClient=null;liveConversationActive=false;
    liveConversationBtn.textContent='▶ Start Live Conversation';
    liveConversationBtn.classList.remove('live-active');
    avatarState.textContent='Kyla is ready';
    return;
  }
+ if(!PIPECAT_SERVER_URL){
+   addMessage('Kyla live voice is being connected to Pipecat. The Pipecat backend has been added to the GitHub project, but its cloud server URL has not been configured yet.');
+   avatarState.textContent='Pipecat server URL required';
+   return;
+ }
  liveConversationBtn.disabled=true;liveConversationBtn.textContent='Connecting…';avatarState.textContent='Connecting live audio';
  try{
-   const tokenResponse=await fetch(KYLA_SUPABASE_URL+'/functions/v1/kyla-livekit-token',{
-     method:'POST',headers:{'Content-Type':'application/json','apikey':KYLA_SUPABASE_ANON_KEY,'Authorization':'Bearer '+KYLA_SUPABASE_ANON_KEY},body:JSON.stringify({})
+   const [{PipecatClient},{SmallWebRTCTransport}]=await Promise.all([
+     import('https://esm.sh/@pipecat-ai/client-js@1.4.1'),
+     import('https://esm.sh/@pipecat-ai/small-webrtc-transport@1.4.1')
+   ]);
+   const transport=new SmallWebRTCTransport();
+   pipecatClient=new PipecatClient({
+     transport,
+     enableMic:true,
+     enableCam:false,
+     callbacks:{
+       onTrackStarted(track,participant){
+         if(track.kind==='audio'&&!participant?.local){
+           const audio=document.createElement('audio');
+           audio.autoplay=true;
+           audio.playsInline=true;
+           audio.srcObject=new MediaStream([track]);
+           audio.dataset.kylaPipecatAudio='true';
+           document.body.appendChild(audio);
+           audio.play().catch(()=>{});
+         }
+       },
+       onTransportStateChanged(state){
+         avatarState.textContent='Pipecat voice: '+String(state);
+       },
+       onError(error){
+         addMessage('Pipecat voice error: '+(error?.message||String(error)));
+       }
+     }
    });
-   const tokenData=await tokenResponse.json();
-   if(!tokenResponse.ok)throw new Error(tokenData.error||'Unable to create LiveKit session');
-   const {Room,RoomEvent}=await import('https://cdn.jsdelivr.net/npm/livekit-client@2.9.6/+esm');
-   liveRoom=new Room({adaptiveStream:true,dynacast:true});
-   liveRoom.on(RoomEvent.TrackSubscribed,(track)=>{if(track.kind==='audio'){const audio=track.attach();audio.autoplay=true;document.body.appendChild(audio);}});
-   liveRoom.on(RoomEvent.Disconnected,()=>{liveConversationActive=false;liveConversationBtn.textContent='▶ Start Live Conversation';liveConversationBtn.classList.remove('live-active');avatarState.textContent='Live session ended';});
-   await liveRoom.connect(tokenData.livekitUrl,tokenData.token);
-   await liveRoom.localParticipant.setMicrophoneEnabled(true);
-   liveConversationActive=true;liveConversationBtn.textContent='■ End Live Conversation';liveConversationBtn.classList.add('live-active');
-   avatarState.textContent='Live audio connected — waiting for Kyla agent';
+   await pipecatClient.startBotAndConnect({
+     endpoint:PIPECAT_SERVER_URL.replace(/\/$/,'')+'/start',
+     requestData:{transport:'webrtc',enableDefaultIceServers:true}
+   });
+   liveConversationActive=true;
+   liveConversationBtn.textContent='■ End Live Conversation';
+   liveConversationBtn.classList.add('live-active');
+   avatarState.textContent='Kyla is listening';
  }catch(error){
+   try{await pipecatClient?.disconnect();}catch{}
+   pipecatClient=null;
    avatarState.textContent='Live connection unavailable';
-   addMessage('Live conversation could not connect. '+(error.message||'Please configure LiveKit and its AI agent worker.'));
+   addMessage('Kyla could not connect to the Pipecat server. '+(error.message||'Check the server URL, API key setup, and WebRTC network access.'));
    liveConversationBtn.textContent='▶ Start Live Conversation';
  }finally{liveConversationBtn.disabled=false;}
 }

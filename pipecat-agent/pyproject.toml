@@ -1,0 +1,13 @@
+[project]
+name = "kyla-pipecat-agent"
+version = "0.1.0"
+description = "Kyla realtime voice agent powered by Pipecat and Gemini Live"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+  "pipecat-ai[google,webrtc,runner]>=0.0.100",
+  "python-dotenv>=1.0.1",
+  "loguru>=0.7.2",
+]
+
+[tool.ruff]
+line-length = 100
