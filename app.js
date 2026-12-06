@@ -3,7 +3,21 @@ const messages=$('messages'), input=$('messageInput'), sendBtn=$('sendBtn'), mic
 let recognition=null, speaking=false;
 const KYLA_SUPABASE_URL='https://rrupwrfqpvwjowezcqic.supabase.co';
 const KYLA_SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJydXB3cmZxcHZ3am93ZXpjcWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODQ2MzAsImV4cCI6MjExMjA2MDYzMH0.glAWI67GgcrYXQZzWcDvt6dMW1jMdH74cacwD61xnV4';
-const chatHistory=[];
+const KYLA_MEMORY_KEY='kyla_conversation_memory_v1';
+const MAX_SAVED_MESSAGES=60;
+function loadChatHistory(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(KYLA_MEMORY_KEY)||'[]');
+    if(!Array.isArray(saved))return [];
+    return saved.filter(item=>item&&['user','model'].includes(item.role)&&typeof item.text==='string')
+      .slice(-MAX_SAVED_MESSAGES).map(item=>({role:item.role,text:item.text.slice(0,4000)}));
+  }catch{return [];}
+}
+const chatHistory=loadChatHistory();
+function saveChatHistory(){
+  try{localStorage.setItem(KYLA_MEMORY_KEY,JSON.stringify(chatHistory.slice(-MAX_SAVED_MESSAGES)));}
+  catch(error){console.warn('Kyla could not save local conversation memory.',error);}
+}
 async function getKylaReply(text){
   const response=await fetch(KYLA_SUPABASE_URL+'/functions/v1/kyla-chat',{
     method:'POST',
@@ -14,9 +28,14 @@ async function getKylaReply(text){
   if(!response.ok)throw new Error(data.error||('Kyla backend returned HTTP '+response.status));
   if(typeof data.reply!=='string'||!data.reply.trim())throw new Error('Kyla returned an empty response.');
   chatHistory.push({role:'user',text},{role:'model',text:data.reply});
+  saveChatHistory();
   return data.reply;
 }
 function addMessage(text,role='kyla'){const row=document.createElement('div');row.className='message '+(role==='user'?'user-message':'kyla-message');const avatar=document.createElement('div');avatar.className='message-avatar';avatar.textContent=role==='user'?'Y':'K';const content=document.createElement('div');content.className='message-content';const sender=document.createElement('span');sender.className='sender';sender.textContent=role==='user'?'You':'Kyla';const p=document.createElement('p');p.textContent=text;content.append(sender,p);row.append(avatar,content);messages.append(row);messages.scrollTop=messages.scrollHeight;return p;}
+if(chatHistory.length){
+  chatHistory.forEach(item=>addMessage(item.text,item.role==='user'?'user':'kyla'));
+  avatarState.textContent='Previous conversation restored';
+}
 function demoReply(text){const t=text.toLowerCase();if(/introduce|who are you|your name/.test(t))return "I'm Kyla, an AI assistant being developed by INCHX Intelligences. I can help you think through ideas, learn new skills, and explore how AI can support your work. I'm currently running in prototype mode.";if(/business|company|work/.test(t))return "AI can support your business with drafting documents, customer communication, research, reporting, and repetitive workflows. A good starting point is to choose one time-consuming task, test an AI-assisted process, and have a person review the results.";if(/shona/.test(t))return "I’m being prepared to support English and Shona. Shona voice and language capabilities will be improved as we connect the AI services.";if(/teach|skill|learn/.test(t))return "Here's a useful AI skill: give the assistant a role, relevant context, a clear task, and the format you want. Then review the output and refine it. For example: 'Act as a project coordinator. Turn these notes into a concise action register with owners and deadlines.'";return "Thanks for sharing that. I'm Kyla, and this version is an early interface prototype. My live AI brain is not connected yet, so I can only provide demo responses at the moment. The next development step is connecting a secure model API."; }
 function speak(text){if(!$('speakReplies').checked||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);const selected=$('voiceSelect').value;const voice=window.speechSynthesis.getVoices().find(v=>v.name===selected);if(voice)utterance.voice=voice;utterance.rate=.96;utterance.pitch=1.02;const avatar=document.querySelector('.avatar');utterance.onstart=()=>{speaking=true;avatarState.textContent='Kyla is speaking';avatar.classList.add('talking');};utterance.onend=utterance.onerror=()=>{speaking=false;avatarState.textContent='Kyla is ready';avatar.classList.remove('talking');mouth.style.height='9px';mouth.style.borderRadius='0 0 50% 50%';};window.speechSynthesis.speak(utterance);}
 async function send(text=input.value.trim()){
@@ -33,7 +52,7 @@ async function send(text=input.value.trim()){
 }
 sendBtn.addEventListener('click',()=>send());input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';});
 document.querySelectorAll('[data-prompt]').forEach(btn=>btn.addEventListener('click',()=>send(btn.dataset.prompt)));
-$('clearBtn').addEventListener('click',()=>{chatHistory.length=0;messages.replaceChildren();addMessage("Hi again! I'm Kyla. What would you like to talk about?");input.focus();avatarState.textContent='Kyla is ready';});
+$('clearBtn').addEventListener('click',()=>{chatHistory.length=0;saveChatHistory();messages.replaceChildren();addMessage("Hi again! I'm Kyla. What would you like to talk about?");input.focus();avatarState.textContent='Kyla is ready';});
 $('settingsBtn').addEventListener('click',()=>$('settingsDialog').showModal());
 if('speechSynthesis'in window){function loadVoices(){const select=$('voiceSelect');const current=select.value;select.replaceChildren(new Option('Default browser voice',''));speechSynthesis.getVoices().forEach(v=>select.add(new Option(v.name+' ('+v.lang+')',v.name)));select.value=current;}loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
