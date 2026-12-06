@@ -37,74 +37,90 @@ $('clearBtn').addEventListener('click',()=>{chatHistory.length=0;messages.replac
 $('settingsBtn').addEventListener('click',()=>$('settingsDialog').showModal());
 if('speechSynthesis'in window){function loadVoices(){const select=$('voiceSelect');const current=select.value;select.replaceChildren(new Option('Default browser voice',''));speechSynthesis.getVoices().forEach(v=>select.add(new Option(v.name+' ('+v.lang+')',v.name)));select.value=current;}loadVoices();speechSynthesis.onvoiceschanged=loadVoices;}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-if(SpeechRecognition){recognition=new SpeechRecognition();recognition.lang='en-US';recognition.interimResults=false;recognition.onresult=e=>{input.value=e.results[0][0].transcript;send();};recognition.onend=()=>{micBtn.classList.remove('listening');micBtn.title='Speak';avatarState.textContent='Kyla is ready';};recognition.onerror=()=>{micBtn.classList.remove('listening');avatarState.textContent='Microphone unavailable';};micBtn.addEventListener('click',()=>{if(micBtn.classList.contains('listening'))recognition.stop();else{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';avatarState.textContent='Kyla is listening';}});}else{micBtn.disabled=true;micBtn.title='Speech recognition is not supported in this browser';}
-
-
-// Pipecat realtime WebRTC microphone session.
-let pipecatClient=null, liveConversationActive=false;
+let liveConversationActive=false, liveTurnPending=false;
 const liveConversationBtn=$('liveConversationBtn');
-// Set this to the deployed Pipecat agent's HTTPS origin. Keep API keys server-side.
-const PIPECAT_SERVER_URL=window.KYLA_PIPECAT_SERVER_URL||'';
-
-async function toggleLiveConversation(){
- if(liveConversationActive){
-   try{await pipecatClient?.disconnect();}catch{}
-   pipecatClient=null;liveConversationActive=false;
-   liveConversationBtn.textContent='▶ Start Live Conversation';
-   liveConversationBtn.classList.remove('live-active');
-   avatarState.textContent='Kyla is ready';
-   return;
- }
- if(!PIPECAT_SERVER_URL){
-   addMessage('Kyla live voice is being connected to Pipecat. The Pipecat backend has been added to the GitHub project, but its cloud server URL has not been configured yet.');
-   avatarState.textContent='Pipecat server URL required';
-   return;
- }
- liveConversationBtn.disabled=true;liveConversationBtn.textContent='Connecting…';avatarState.textContent='Connecting live audio';
- try{
-   const [{PipecatClient},{SmallWebRTCTransport}]=await Promise.all([
-     import('https://esm.sh/@pipecat-ai/client-js@1.4.1'),
-     import('https://esm.sh/@pipecat-ai/small-webrtc-transport@1.4.1')
-   ]);
-   const transport=new SmallWebRTCTransport();
-   pipecatClient=new PipecatClient({
-     transport,
-     enableMic:true,
-     enableCam:false,
-     callbacks:{
-       onTrackStarted(track,participant){
-         if(track.kind==='audio'&&!participant?.local){
-           const audio=document.createElement('audio');
-           audio.autoplay=true;
-           audio.playsInline=true;
-           audio.srcObject=new MediaStream([track]);
-           audio.dataset.kylaPipecatAudio='true';
-           document.body.appendChild(audio);
-           audio.play().catch(()=>{});
-         }
-       },
-       onTransportStateChanged(state){
-         avatarState.textContent='Pipecat voice: '+String(state);
-       },
-       onError(error){
-         addMessage('Pipecat voice error: '+(error?.message||String(error)));
-       }
-     }
-   });
-   await pipecatClient.startBotAndConnect({
-     endpoint:PIPECAT_SERVER_URL.replace(/\/$/,'')+'/start',
-     requestData:{transport:'webrtc',enableDefaultIceServers:true}
-   });
-   liveConversationActive=true;
-   liveConversationBtn.textContent='■ End Live Conversation';
-   liveConversationBtn.classList.add('live-active');
-   avatarState.textContent='Kyla is listening';
- }catch(error){
-   try{await pipecatClient?.disconnect();}catch{}
-   pipecatClient=null;
-   avatarState.textContent='Live connection unavailable';
-   addMessage('Kyla could not connect to the Pipecat server. '+(error.message||'Check the server URL, API key setup, and WebRTC network access.'));
-   liveConversationBtn.textContent='▶ Start Live Conversation';
- }finally{liveConversationBtn.disabled=false;}
+function startLiveListening(){
+  if(!recognition||!liveConversationActive||liveTurnPending)return;
+  try{recognition.start();micBtn.classList.add('listening');avatarState.textContent='Kyla is listening';}
+  catch(error){/* Recognition may still be shutting down; its onend handler will retry. */}
 }
-liveConversationBtn?.addEventListener('click',toggleLiveConversation);
+function stopLiveConversation(){
+  liveConversationActive=false;liveTurnPending=false;
+  try{recognition?.stop();}catch{}
+  if('speechSynthesis'in window)window.speechSynthesis.cancel();
+  micBtn.classList.remove('listening');micBtn.disabled=!recognition;
+  liveConversationBtn.textContent='▶ Start Live Conversation';
+  liveConversationBtn.classList.remove('live-active');
+  avatarState.textContent='Kyla is ready';
+}
+function speakLiveReply(text){
+  if(!$('speakReplies').checked||!('speechSynthesis'in window)){
+    liveTurnPending=false;startLiveListening();return;
+  }
+  window.speechSynthesis.cancel();
+  const utterance=new SpeechSynthesisUtterance(text);
+  const selected=$('voiceSelect').value;
+  const voice=window.speechSynthesis.getVoices().find(v=>v.name===selected);
+  if(voice)utterance.voice=voice;
+  utterance.rate=.96;utterance.pitch=1.02;
+  const avatar=document.querySelector('.avatar');
+  utterance.onstart=()=>{speaking=true;avatarState.textContent='Kyla is speaking';avatar.classList.add('talking');};
+  utterance.onend=utterance.onerror=()=>{
+    speaking=false;avatar.classList.remove('talking');mouth.style.height='9px';mouth.style.borderRadius='0 0 50% 50%';
+    if(liveConversationActive){liveTurnPending=false;startLiveListening();}
+  };
+  window.speechSynthesis.speak(utterance);
+}
+async function handleLiveUtterance(text){
+  if(!text||liveTurnPending||!liveConversationActive)return;
+  liveTurnPending=true;micBtn.classList.remove('listening');
+  addMessage(text,'user');avatarState.textContent='Kyla is thinking';
+  try{
+    const answer=await getKylaReply(text);
+    addMessage(answer);speakLiveReply(answer);
+  }catch(error){
+    addMessage('I could not reach my AI service. '+(error.message||'Please try again.'));
+    avatarState.textContent='Connection issue';
+    liveTurnPending=false;
+    if(liveConversationActive)startLiveListening();
+  }
+}
+if(SpeechRecognition){
+  recognition=new SpeechRecognition();
+  recognition.lang='en-US';recognition.interimResults=false;recognition.continuous=false;
+  recognition.onresult=e=>{
+    const transcript=e.results?.[0]?.[0]?.transcript?.trim();
+    if(liveConversationActive)handleLiveUtterance(transcript);
+    else if(transcript){input.value=transcript;send();}
+  };
+  recognition.onend=()=>{
+    micBtn.classList.remove('listening');micBtn.title='Speak';
+    if(liveConversationActive&&!liveTurnPending)startLiveListening();
+    else if(!liveConversationActive)avatarState.textContent='Kyla is ready';
+  };
+  recognition.onerror=e=>{
+    micBtn.classList.remove('listening');
+    if(e.error==='not-allowed'||e.error==='service-not-allowed'){
+      if(liveConversationActive){stopLiveConversation();avatarState.textContent='Microphone permission is required';}
+      else avatarState.textContent='Microphone permission is required';
+    }else if(e.error!=='no-speech')avatarState.textContent='Microphone unavailable';
+  };
+  micBtn.addEventListener('click',()=>{
+    if(liveConversationActive)return;
+    if(micBtn.classList.contains('listening'))recognition.stop();
+    else{try{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';avatarState.textContent='Kyla is listening';}catch{}}
+  });
+}else{
+  micBtn.disabled=true;micBtn.title='Speech recognition is not supported in this browser';
+}
+liveConversationBtn?.addEventListener('click',()=>{
+  if(liveConversationActive){stopLiveConversation();return;}
+  if(!recognition){
+    addMessage('Live voice needs a browser with speech recognition support. Please use Google Chrome or type your message instead.');
+    avatarState.textContent='Speech recognition unavailable';return;
+  }
+  liveConversationActive=true;liveTurnPending=false;micBtn.disabled=true;
+  liveConversationBtn.textContent='■ End Live Conversation';
+  liveConversationBtn.classList.add('live-active');
+  startLiveListening();
+});
