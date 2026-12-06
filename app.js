@@ -1,6 +1,23 @@
 const $=id=>document.getElementById(id);
 const messages=$('messages'), input=$('messageInput'), sendBtn=$('sendBtn'), micBtn=$('micBtn'), avatarState=$('avatarState'), mouth=$('mouth');
 let recognition=null, speaking=false;
+const avatar=document.querySelector('.avatar');
+function setAvatarMode(mode,label){
+  if(avatar)avatar.classList.remove('listening','thinking','talking');
+  if(avatar&&mode)avatar.classList.add(mode);
+  if(label)avatarState.textContent=label;
+}
+function getVoiceStyle(){
+  const styles={warm:{rate:.94,pitch:1.04},calm:{rate:.88,pitch:.96},bright:{rate:1.03,pitch:1.12},professional:{rate:.96,pitch:.92}};
+  return styles[$('voiceTone')?.value]||styles.warm;
+}
+function configureUtterance(utterance){
+  const style=getVoiceStyle();utterance.rate=style.rate;utterance.pitch=style.pitch;
+  const selected=$('voiceSelect')?.value;
+  const voice=window.speechSynthesis.getVoices().find(v=>v.name===selected);
+  if(voice)utterance.voice=voice;
+  return utterance;
+}
 const KYLA_SUPABASE_URL='https://rrupwrfqpvwjowezcqic.supabase.co';
 const KYLA_SUPABASE_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJydXB3cmZxcHZ3am93ZXpjcWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODQ2MzAsImV4cCI6MjExMjA2MDYzMH0.glAWI67GgcrYXQZzWcDvt6dMW1jMdH74cacwD61xnV4';
 const KYLA_MEMORY_KEY='kyla_conversation_memory_v1';
@@ -37,17 +54,17 @@ if(chatHistory.length){
   avatarState.textContent='Previous conversation restored';
 }
 function demoReply(text){const t=text.toLowerCase();if(/introduce|who are you|your name/.test(t))return "I'm Kyla, an AI assistant being developed by INCHX Intelligences. I can help you think through ideas, learn new skills, and explore how AI can support your work. I'm currently running in prototype mode.";if(/business|company|work/.test(t))return "AI can support your business with drafting documents, customer communication, research, reporting, and repetitive workflows. A good starting point is to choose one time-consuming task, test an AI-assisted process, and have a person review the results.";if(/shona/.test(t))return "I’m being prepared to support English and Shona. Shona voice and language capabilities will be improved as we connect the AI services.";if(/teach|skill|learn/.test(t))return "Here's a useful AI skill: give the assistant a role, relevant context, a clear task, and the format you want. Then review the output and refine it. For example: 'Act as a project coordinator. Turn these notes into a concise action register with owners and deadlines.'";return "Thanks for sharing that. I'm Kyla, and this version is an early interface prototype. My live AI brain is not connected yet, so I can only provide demo responses at the moment. The next development step is connecting a secure model API."; }
-function speak(text){if(!$('speakReplies').checked||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);const selected=$('voiceSelect').value;const voice=window.speechSynthesis.getVoices().find(v=>v.name===selected);if(voice)utterance.voice=voice;utterance.rate=.96;utterance.pitch=1.02;const avatar=document.querySelector('.avatar');utterance.onstart=()=>{speaking=true;avatarState.textContent='Kyla is speaking';avatar.classList.add('talking');};utterance.onend=utterance.onerror=()=>{speaking=false;avatarState.textContent='Kyla is ready';avatar.classList.remove('talking');mouth.style.height='9px';mouth.style.borderRadius='0 0 50% 50%';};window.speechSynthesis.speak(utterance);}
+function speak(text){if(!$('speakReplies').checked||!('speechSynthesis'in window))return;window.speechSynthesis.cancel();const utterance=configureUtterance(new SpeechSynthesisUtterance(text));utterance.onstart=()=>{speaking=true;setAvatarMode('talking','Kyla is speaking');};utterance.onend=utterance.onerror=()=>{speaking=false;setAvatarMode('','Kyla is ready');mouth.style.height='9px';mouth.style.borderRadius='0 0 50% 50%';};window.speechSynthesis.speak(utterance);}
 async function send(text=input.value.trim()){
   if(!text)return;
   addMessage(text,'user');input.value='';input.style.height='auto';
-  avatarState.textContent='Kyla is thinking';sendBtn.disabled=true;micBtn.disabled=true;
+  setAvatarMode('thinking','Kyla is thinking');sendBtn.disabled=true;micBtn.disabled=true;
   try{
     const answer=await getKylaReply(text);
-    addMessage(answer);avatarState.textContent='Kyla is ready';speak(answer);
+    addMessage(answer);setAvatarMode('','Kyla is ready');speak(answer);
   }catch(error){
     addMessage('I could not reach my AI brain just now. '+(error.message||'Please check the backend setup and try again.'));
-    avatarState.textContent='Connection issue';
+    setAvatarMode('','Connection issue');
   }finally{sendBtn.disabled=false;micBtn.disabled=!recognition;}
 }
 sendBtn.addEventListener('click',()=>send());input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}});input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px';});
@@ -61,7 +78,7 @@ const liveConversationBtn=$('liveConversationBtn');
 function startLiveListening(){
   if(!recognition||!liveConversationActive||liveTurnPending)return;
   recognition.lang=$('recognitionLanguage')?.value||'en-US';
-  try{recognition.start();micBtn.classList.add('listening');avatarState.textContent='Kyla is listening';}
+  try{recognition.start();micBtn.classList.add('listening');setAvatarMode('listening','Kyla is listening');}
   catch(error){/* Recognition may still be shutting down; its onend handler will retry. */}
 }
 function stopLiveConversation(){
@@ -78,16 +95,13 @@ function speakLiveReply(text){
     liveTurnPending=false;startLiveListening();return;
   }
   window.speechSynthesis.cancel();
-  const utterance=new SpeechSynthesisUtterance(text);
-  const selected=$('voiceSelect').value;
+  const utterance=configureUtterance(new SpeechSynthesisUtterance(text));
+  const selectedVoice=$('voiceSelect').value;
   const voices=window.speechSynthesis.getVoices();
-  const voice=voices.find(v=>v.name===selected)||((/\b(mhoro|makadii|ndiri|ndin|zvakanaka|shona)\b/i.test(text))?voices.find(v=>/^sn([_-]|$)/i.test(v.lang)):null);
-  if(voice)utterance.voice=voice;
-  utterance.rate=.96;utterance.pitch=1.02;
-  const avatar=document.querySelector('.avatar');
-  utterance.onstart=()=>{speaking=true;avatarState.textContent='Kyla is speaking';avatar.classList.add('talking');};
+  if(!selectedVoice&&(/\b(mhoro|makadii|ndiri|ndin|zvakanaka|shona)\b/i.test(text))){const shonaVoice=voices.find(v=>/^sn([_-]|$)/i.test(v.lang));if(shonaVoice)utterance.voice=shonaVoice;}
+  utterance.onstart=()=>{speaking=true;setAvatarMode('talking','Kyla is speaking');};
   utterance.onend=utterance.onerror=()=>{
-    speaking=false;avatar.classList.remove('talking');mouth.style.height='9px';mouth.style.borderRadius='0 0 50% 50%';
+    speaking=false;setAvatarMode('','Kyla is ready');mouth.style.height='9px';mouth.style.borderRadius='0 0 50% 50%';
     if(liveConversationActive){liveTurnPending=false;startLiveListening();}
   };
   window.speechSynthesis.speak(utterance);
@@ -95,13 +109,13 @@ function speakLiveReply(text){
 async function handleLiveUtterance(text){
   if(!text||liveTurnPending||!liveConversationActive)return;
   liveTurnPending=true;micBtn.classList.remove('listening');
-  addMessage(text,'user');avatarState.textContent='Kyla is thinking';
+  addMessage(text,'user');setAvatarMode('thinking','Kyla is thinking');
   try{
     const answer=await getKylaReply(text);
     addMessage(answer);speakLiveReply(answer);
   }catch(error){
     addMessage('I could not reach my AI service. '+(error.message||'Please try again.'));
-    avatarState.textContent='Connection issue';
+    setAvatarMode('','Connection issue');
     liveTurnPending=false;
     if(liveConversationActive)startLiveListening();
   }
@@ -117,22 +131,22 @@ if(SpeechRecognition){
   recognition.onend=()=>{
     micBtn.classList.remove('listening');micBtn.title='Speak';
     if(liveConversationActive&&!liveTurnPending)startLiveListening();
-    else if(!liveConversationActive)avatarState.textContent='Kyla is ready';
+    else if(!liveConversationActive)setAvatarMode('','Kyla is ready');
   };
   recognition.onerror=e=>{
     micBtn.classList.remove('listening');
     if(e.error==='not-allowed'||e.error==='service-not-allowed'){
       if(liveConversationActive)stopLiveConversation();
-      avatarState.textContent='Microphone permission is required';
+      setAvatarMode('','Microphone permission is required');
     }else if(e.error==='network'||e.error==='audio-capture'){
       if(liveConversationActive)stopLiveConversation();
-      avatarState.textContent='Browser speech service unavailable';
-    }else if(e.error!=='no-speech')avatarState.textContent='Microphone unavailable';
+      setAvatarMode('','Browser speech service unavailable');
+    }else if(e.error!=='no-speech')setAvatarMode('','Microphone unavailable');
   };
   micBtn.addEventListener('click',()=>{
     if(liveConversationActive)return;
     if(micBtn.classList.contains('listening'))recognition.stop();
-    else{recognition.lang=$('recognitionLanguage')?.value||'en-US';try{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';avatarState.textContent='Kyla is listening';}catch{}}
+    else{recognition.lang=$('recognitionLanguage')?.value||'en-US';try{recognition.start();micBtn.classList.add('listening');micBtn.title='Stop listening';setAvatarMode('listening','Kyla is listening');}catch{}}
   });
 }else{
   micBtn.disabled=true;micBtn.title='Speech recognition is not supported in this browser';
@@ -141,7 +155,7 @@ liveConversationBtn?.addEventListener('click',()=>{
   if(liveConversationActive){stopLiveConversation();return;}
   if(!recognition){
     addMessage('Live voice needs a browser with speech recognition support. Please use Google Chrome or type your message instead.');
-    avatarState.textContent='Speech recognition unavailable';return;
+    setAvatarMode('','Speech recognition unavailable');return;
   }
   liveConversationActive=true;liveTurnPending=false;micBtn.disabled=true;
   liveConversationBtn.textContent='■ End Live Conversation';
