@@ -101,8 +101,11 @@ if(SpeechRecognition){
   recognition.onerror=e=>{
     micBtn.classList.remove('listening');
     if(e.error==='not-allowed'||e.error==='service-not-allowed'){
-      if(liveConversationActive){stopLiveConversation();avatarState.textContent='Microphone permission is required';}
-      else avatarState.textContent='Microphone permission is required';
+      if(liveConversationActive)stopLiveConversation();
+      avatarState.textContent='Microphone permission is required';
+    }else if(e.error==='network'||e.error==='audio-capture'){
+      if(liveConversationActive)stopLiveConversation();
+      avatarState.textContent='Browser speech service unavailable';
     }else if(e.error!=='no-speech')avatarState.textContent='Microphone unavailable';
   };
   micBtn.addEventListener('click',()=>{
