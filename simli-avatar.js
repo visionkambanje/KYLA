@@ -8,7 +8,6 @@ const status = document.getElementById("avatarState");
 let client = null;
 let starting = false;
 
-
 async function decodeAndResampleTo16k(base64Audio) {
   const binary = atob(base64Audio);
   const bytes = new Uint8Array(binary.length);
@@ -44,7 +43,7 @@ window.kylaSimliSpeak = async (text) => {
   const data = await response.json().catch(() => ({}));
   if (!response.ok || !data.audio) throw new Error(data.detail || "Kyla speech audio could not be generated.");
   const pcm = await decodeAndResampleTo16k(data.audio);
-  const chunkBytes = 6000; // 3000 mono PCM16 samples, 187.5 ms at 16 kHz
+  const chunkBytes = 6000;
   for (let offset = 0; offset < pcm.length; offset += chunkBytes) {
     client.sendAudioData(pcm.slice(offset, Math.min(offset + chunkBytes, pcm.length)));
   }
@@ -66,18 +65,17 @@ button?.addEventListener("click", async () => {
       throw new Error(data.detail || "Could not create a Simli session.");
     }
 
-    client = new SimliClient(
-      data.session_token,
-      video,
-      audio,
-      null,
-      LogLevel.INFO,
-      "livekit"
-    );
+    client = new SimliClient(data.session_token, video, audio, null, LogLevel.INFO, "livekit");
     client.on("speaking", () => { if (status) status.textContent = "Kyla avatar is speaking"; });
     client.on("silent", () => { if (status) status.textContent = "Live avatar connected"; });
-    client.on("error", (message) => { console.error("Simli avatar:", message); if (status) status.textContent = "Avatar error: " + message; });
-    client.on("startup_error", (message) => { console.error("Simli startup:", message); if (status) status.textContent = "Connecting: " + message; });
+    client.on("error", (message) => {
+      console.error("Simli avatar:", message);
+      if (status) status.textContent = "Avatar error: " + message;
+    });
+    client.on("startup_error", (message) => {
+      console.error("Simli startup:", message);
+      if (status) status.textContent = "Connecting: " + message;
+    });
     await client.start();
     stage?.classList.add("simli-active");
     window.kylaSimliActive = true;
@@ -85,7 +83,8 @@ button?.addEventListener("click", async () => {
     button.textContent = "Live Avatar Connected";
   } catch (error) {
     console.error("Could not activate Simli avatar", error);
-    if (status) status.textContent = "Live avatar connection failed";
+    const detail = error?.message || String(error);
+    if (status) status.textContent = "Avatar failed: " + detail;
     button.disabled = false;
     button.textContent = "Retry Live Avatar";
     if (client) { try { await client.stop(); } catch {} }
