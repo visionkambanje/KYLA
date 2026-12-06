@@ -98,12 +98,31 @@ async def bot(runner_args: RunnerArguments):
 
 
 # Secure Simli session-token endpoint. API key remains server-side.
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from pipecat.runner.run import app
 import aiohttp
+import time
+from collections import defaultdict, deque
+
+_SIMLI_ALLOWED_ORIGINS = {"https://kyla-ai.onrender.com", "http://localhost:5173", "http://localhost:8080", "http://127.0.0.1:5173", "http://127.0.0.1:8080"}
+_SIMLI_REQUESTS = defaultdict(deque)
+
+def _guard_simli_request(request: Request, endpoint: str, limit: int, window_seconds: int):
+    origin = request.headers.get("origin")
+    if origin not in _SIMLI_ALLOWED_ORIGINS:
+        raise HTTPException(status_code=403, detail="This origin is not allowed to use Kyla's avatar service.")
+    client_ip = request.client.host if request.client else "unknown"
+    bucket = _SIMLI_REQUESTS[(client_ip, endpoint)]
+    now = time.monotonic()
+    while bucket and now - bucket[0] > window_seconds:
+        bucket.popleft()
+    if len(bucket) >= limit:
+        raise HTTPException(status_code=429, detail="Too many requests. Please wait and try again.")
+    bucket.append(now)
 
 @app.post("/simli/session")
-async def create_simli_session():
+async def create_simli_session(request: Request):
+    _guard_simli_request(request, "session", 5, 300)
     api_key = os.getenv("SIMLI_API_KEY")
     face_id = os.getenv("SIMLI_FACE_ID")
     if not api_key or not face_id:
@@ -139,9 +158,10 @@ async def create_simli_session():
 
 
 @app.post("/simli/tts")
-async def create_simli_tts(request: dict):
+async def create_simli_tts(request: Request, body: dict):
+    _guard_simli_request(request, "tts", 60, 600)
     api_key = os.getenv("GOOGLE_API_KEY")
-    text = request.get("text") if isinstance(request, dict) else None
+    text = body.get("text") if isinstance(body, dict) else None
     if not api_key:
         raise HTTPException(status_code=503, detail="Google speech generation is not configured.")
     if not isinstance(text, str) or not text.strip() or len(text) > 3500:
