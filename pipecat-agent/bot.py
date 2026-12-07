@@ -100,6 +100,8 @@ async def bot(runner_args: RunnerArguments):
 # Secure Simli session-token endpoint. API key remains server-side.
 from fastapi import HTTPException, Request
 from pipecat.runner.run import app
+from integrations import router as integrations_router
+app.include_router(integrations_router)
 import aiohttp
 import time
 from collections import defaultdict, deque
