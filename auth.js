@@ -1,5 +1,5 @@
 const KYLA_AUTH_URL='https://rrupwrfqpvwjowezcqic.supabase.co';
-const KYLA_AUTH_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJydXB3cnJmcXB2d2pvd2V6Y3FpYyIsImlhdCI6MTc5NjQ4NDYzMCwiZXhwIjoyMTEyMDYwNjMwfQ.glAWI67GgcrYXQZzWcDvt6dMW1jMdH74cacwD61xnV4';
+const KYLA_AUTH_ANON_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJydXB3cmZxcHZ3am93ZXpjcWljIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY0ODQ2MzAsImV4cCI6MjExMjA2MDYzMH0.glAWI67GgcrYXQZzWcDvt6dMW1jMdH74cacwD61xnV4';
 const authClient=window.supabase.createClient(KYLA_AUTH_URL,KYLA_AUTH_ANON_KEY);
 const authMessage=document.getElementById('message');
 const safeReturn=()=>{const path=new URLSearchParams(location.search).get('return');return path&&path.startsWith('/')&&!path.startsWith('//')?path:'connected-apps.html';};
