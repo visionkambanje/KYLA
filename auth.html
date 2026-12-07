@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#eaf1ff"><title>Sign in | Kyla AI</title>
+<link rel="stylesheet" href="connected-apps.css">
+<style>
+.auth-card{max-width:480px;margin:34px auto;padding:30px;background:#ffffffd9;border:1px solid #fff;border-radius:22px;box-shadow:0 12px 38px #315a9912}
+.auth-card h2{font:800 25px Manrope;color:#10285e;margin:0 0 10px}.auth-card p{color:#566b91;font-size:14px;line-height:1.65}
+.auth-card label{display:block;font-size:12px;font-weight:700;color:#31507e;margin:16px 0 7px}.auth-card input{width:100%;padding:13px;border:1px solid #cbdaf3;border-radius:10px;font:14px 'DM Sans';background:white}
+.auth-actions{display:flex;gap:10px;margin-top:20px}.auth-actions button{flex:1;padding:12px;border-radius:10px;border:0;background:#0758e8;color:white;font:700 13px 'DM Sans';cursor:pointer}.auth-actions button.secondary{border:1px solid #c8d8f3;background:#fff;color:#164084}
+#message{font-size:13px;min-height:20px}.auth-note{font-size:11px!important}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="index.html"><span class="mark">K</span><span><b>Kyla AI</b><small>INCHX INTELLIGENCES</small></span></a><span class="pill"><i></i> User Account</span></header>
+<main>
+<section class="hero"><div class="eyebrow">KYLA WORKSPACE · ACCOUNT</div><h1>Your apps.<br><em>Your assistant.</em></h1><p>Sign in or create your KYLA account. Your connected apps will be authorized individually and kept private to your account.</p></section>
+<section class="auth-card">
+<h2 id="heading">Sign in to KYLA</h2><p id="intro">Use your email address and password to access your workspace.</p>
+<form id="authForm">
+<label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@company.com">
+<label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="8" required placeholder="At least 8 characters">
+<div class="auth-actions"><button id="signIn" type="submit">Sign in</button><button id="signUp" class="secondary" type="button">Create account</button></div>
+</form><p id="message" role="status"></p><p class="auth-note">Account creation may require email confirmation depending on KYLA's Supabase Auth settings. Use a strong unique password.</p>
+</section>
+<footer>INCHX INTELLIGENCES · KYLA AI</footer>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="auth.js"></script>
+</body></html>
