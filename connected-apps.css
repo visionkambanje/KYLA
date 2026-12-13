@@ -8,3 +8,5 @@ main{max-width:1120px;margin:auto;padding:24px 28px 36px}.hero{padding:36px 0 28
 .security{display:flex;gap:16px;margin:22px 0;padding:20px;border:1px solid #d3e2fa;background:#e6efff;border-radius:17px}.security-icon{font-size:26px;color:#0758e8}.security h3,.checklist h3{margin:0 0 7px;font:800 16px Manrope;color:#10285e}.security p{margin:0;font-size:12px;line-height:1.7;color:#50658b}.checklist{padding:20px 22px;background:#ffffffa3;border:1px solid #fff;border-radius:17px}.checklist ul{padding-left:18px;margin:12px 0 0;color:#53688e;font-size:12px;line-height:1.8}.checklist li{margin:4px 0}footer{text-align:center;font-size:10px;letter-spacing:1px;color:#7b8ba8;padding:30px 0 4px}
 @media(max-width:850px){.cards{grid-template-columns:1fr}.provider p{min-height:unset}.top{padding:16px}.hero{padding-top:22px}main{padding:16px}.statusbar{align-items:flex-start}.provider{padding:18px}}
 @media(max-width:420px){.pill{font-size:10px}.mark{font-size:34px}.brand b{font-size:17px}.statusbar{flex-direction:column}}
+
+.connect:not(:disabled){cursor:pointer;opacity:1}.status.connected{color:#167644;background:#e0f7e9}
